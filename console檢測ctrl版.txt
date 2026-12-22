@@ -1,0 +1,42 @@
+javascript:(function(){
+    console.log("自動打字腳本已啟動，請按下 Ctrl 鍵開始執行。");
+
+    // 監聽鍵盤按下事件
+    window.addEventListener('keydown', function(e) {
+        // 檢查是否按下 Ctrl (或 Mac 的 Command)
+        if (e.key === 'Control' || e.key === 'Meta') {
+            
+            const el = document.querySelector('span.letter');
+            if (!el) {
+                console.log('找不到題目，請確認已進入課程頁面');
+                return;
+            }
+
+            // 抓取文字並整理
+            let txt = el.innerText + (el.nextElementSibling ? el.nextElementSibling.innerText : '');
+            txt = txt.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+            
+            const inp = document.activeElement;
+            let i = 0;
+
+            // 執行打字邏輯
+            function go() {
+                if (i < txt.length) {
+                    document.execCommand('insertText', false, txt[i]);
+                    inp.dispatchEvent(new Event('input', { bubbles: true }));
+                    i++;
+                    setTimeout(go, 10);
+                }
+            }
+
+            // 防止重複觸發（如果正在打字中則不重複執行）
+            if (window.isTyping) return;
+            window.isTyping = true;
+            
+            go();
+            
+            // 打完後重置狀態
+            setTimeout(() => { window.isTyping = false; }, txt.length * 15);
+        }
+    }, { once: false });
+})();
